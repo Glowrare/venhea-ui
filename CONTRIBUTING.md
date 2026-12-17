@@ -7,8 +7,9 @@ Small fixes and documentation improvements can go directly to a pull request.
 
 ## Install and set up
 
-Use **Node 26.13.0 or newer** and npm. The repository's `.nvmrc` selects Node
-26.13.0. React and React DOM 19 are installed as development dependencies and
+Use **Node 22** and npm 10. Run `nvm use` if you have that runtime installed.
+For an uploaded checkout, skip cloning and follow the
+[offline setup](README.md#offline-linux-setup). React and React DOM 19 are installed as development dependencies and
 are peer dependencies of the library.
 
 Fork the repository on GitHub, then clone your fork. Replace `YOUR_USERNAME`
@@ -65,8 +66,12 @@ npm run test:package
 | `npm run build` | Produce ESM JavaScript, TypeScript declarations, and CSS in `dist/` |
 | `npm run test:package` | Build and pack the library, then verify installation, exports, CSS, and types in a temporary consumer |
 
-The package check uses the npm cache populated by `npm ci` to install its
-temporary consumer offline. Keep the same cache available for both commands.
+The package check installs the archive offline and links the local React and
+type packages. Keep development and platform-specific optional packages installed.
+After dependency changes, refresh the upload cache and repeat all checks offline.
+Vitest uses at most four workers. Keep showcase assets local and check Chrome
+for external requests, keyboard navigation and focus restoration after Escape.
+Release tooling is installed separately by GitHub Actions.
 Component tests use jsdom; they do not replace browser or screen-reader testing.
 
 To try the package in a separate application, run `npm pack` and install the

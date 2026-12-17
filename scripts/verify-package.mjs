@@ -45,10 +45,9 @@ try {
   await writeFile(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
   // Reuse exactly the React/type versions already installed by npm ci, offline.
   const dependencies = ['react', 'react-dom', '@types/react', '@types/react-dom'].map((name) => {
-    const { version } = require(`${name}/package.json`);
-    return `${name}@${version}`;
+    return dirname(require.resolve(`${name}/package.json`));
   });
-  npm(['install', '--prefer-offline', '--ignore-scripts', '--no-audit', '--no-fund', archive, ...dependencies], consumer);
+  npm(['install', '--offline', '--no-install-links', '--ignore-scripts', '--no-audit', '--no-fund', archive, ...dependencies], consumer);
 
   const installedManifest = JSON.parse(await readFile(join(consumer, 'node_modules/venhea-ui/package.json'), 'utf8'));
   assert.equal(installedManifest.name, manifest.name);

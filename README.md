@@ -9,7 +9,8 @@ publishing to npm.
 
 ## Setup and validation
 
-Use Node **26.13.0 or newer** and npm. `.nvmrc` selects 26.13.0.
+Use **Node 22** and npm 10. `.nvmrc` selects the 22.x line. For a disconnected
+machine, follow [Offline Linux setup](#offline-linux-setup) first.
 React and React DOM 19 are peer dependencies.
 
 ```sh
@@ -23,14 +24,50 @@ npm run test:package
 `npm test` runs once; `npm run test:watch` watches component tests.
 `npm run test:package` builds and packs the library, installs the archive into a
 temporary consumer, checks runtime imports and CSS resolution, and compiles a
-TypeScript consumer using NodeNext resolution. It uses the npm cache populated
-by `npm ci` for the temporary consumer and removes that consumer afterward.
+TypeScript consumer using NodeNext resolution. The temporary consumer links
+the installed React and type packages offline and is removed afterward.
 
 On Windows PowerShell, use `npm.cmd` if the execution policy blocks `npm.ps1`.
 If your environment uses an organization certificate authority, Node supports
 `NODE_OPTIONS=--use-system-ca`; keep certificate verification enabled. An npm
 cache outside a restricted workspace may need a writable location configured
 through the session's `npm_config_cache` environment variable.
+
+## Offline Linux setup
+
+Upload the source tree including dotfiles and the lockfile. If the mirror lacks
+any locked packages, include a separate npm cache archive. Git ignores these
+archives. Do not transfer a Windows `node_modules` directory.
+
+On a connected Linux machine matching the target CPU and libc, use Node 22
+and npm 10 to prepare and test a dedicated cache from the repository root.
+
+```sh
+export npm_config_cache="$PWD/.npm-cache"
+npm ci --include=dev --include=optional
+npm ci --offline --include=dev --include=optional
+tar -czf venhea-linux-x64-cache.tgz -C "$npm_config_cache" _cacache
+```
+
+On the offline x64 host, place the archive beside `package.json` and run
+
+```sh
+export npm_config_cache="$PWD/.npm-cache"
+mkdir -p "$npm_config_cache"
+tar -xzf venhea-linux-x64-cache.tgz -C "$npm_config_cache"
+export npm_config_offline=true
+npm ci --include=dev --include=optional
+npm test && npm run typecheck && npm run build && npm run test:package
+npm run dev
+```
+
+Keep the default npm registry URL for a cache prepared from npmjs.org.
+For a complete internal mirror, use `npm ci --registry="$MIRROR_URL"` before
+setting offline mode and skip archive extraction. Preserve optional packages,
+especially `@esbuild/linux-x64` and `@rollup/rollup-linux-x64-gnu` (or
+`-musl` on musl). Regenerate the cache for other architectures or lockfile
+changes. Chrome can open the loopback URL below without any CDN or API access.
+Playwright is optional for browser automation. No browser download is needed.
 
 ## Local development and component showcase
 
